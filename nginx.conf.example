@@ -1,0 +1,32 @@
+# Reverse proxy for monday-onedrive-sync, terminating TLS and forwarding
+# to the local gunicorn/uvicorn process started by the systemd unit.
+#
+# Replace `your-domain-here.com` throughout, then:
+#   sudo cp nginx.conf.example /etc/nginx/sites-available/monday-onedrive-sync
+#   sudo ln -s /etc/nginx/sites-available/monday-onedrive-sync /etc/nginx/sites-enabled/
+#   sudo nginx -t && sudo systemctl reload nginx
+#   sudo certbot --nginx -d your-domain-here.com   # obtains + wires up the cert, rewrites this file
+#
+# If you don't have a static public IP / can't port-forward 443, use a
+# tunnel service (e.g. Cloudflare Tunnel, ngrok) pointed at 127.0.0.1:8080
+# instead of this file, and skip straight to using the tunnel's HTTPS URL
+# as your-domain-here.com below.
+
+server {
+    listen 80;
+    server_name your-domain-here.com;
+
+    location / {
+        proxy_pass http://127.0.0.1:8080;
+        proxy_set_header Host $host;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto $scheme;
+    }
+}
+
+# After running certbot, it adds a matching `server { listen 443 ssl; ... }`
+# block here (or a separate file) with the certificate paths, and rewrites
+# the block above to redirect http -> https. Don't hand-manage TLS certs
+# yourself — let certbot own this file's SSL directives so renewal keeps
+# working unattended.

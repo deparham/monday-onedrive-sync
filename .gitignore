@@ -1,0 +1,13 @@
+__pycache__/
+*.pyc
+.venv/
+venv/
+.env
+*.log
+.DS_Store
+cloudflared.exe
+
+# Local-only: logs, export state, Claude Code settings
+logs/*
+!logs/.gitkeep
+.claude/

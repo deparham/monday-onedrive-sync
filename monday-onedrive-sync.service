@@ -1,0 +1,26 @@
+[Unit]
+Description=monday.com to OneDrive/SharePoint sync webhook service
+After=network.target
+
+[Service]
+Type=simple
+User=www-data
+Group=www-data
+WorkingDirectory=/opt/monday-onedrive-sync
+EnvironmentFile=/opt/monday-onedrive-sync/.env
+ExecStart=/opt/monday-onedrive-sync/.venv/bin/gunicorn main:app \
+  -k uvicorn.workers.UvicornWorker \
+  --workers 2 \
+  --bind 127.0.0.1:8080 \
+  --access-logfile - \
+  --error-logfile -
+Restart=on-failure
+RestartSec=5
+
+# Hardening (optional but recommended — relax if it breaks your setup)
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=full
+
+[Install]
+WantedBy=multi-user.target
